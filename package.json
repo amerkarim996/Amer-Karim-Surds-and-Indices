@@ -1,0 +1,12 @@
+{
+  "name": "amer-karim-surds-and-indices",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Surds and indices by Amer Karim: simplify a surd, multiply two, rationalise a denominator, and the negative, fractional and power-of-a-power index laws",
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  },
+  "license": "MIT",
+  "author": "Amer Karim"
+}

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Amer Karim — Surds and Indices</title>
+<style>
+:root{--ink:#13212c;--muted:#5b7085;--line:#d8e1e8;--bg:#f5f8fa;--accent:#0b6f9c;--warn:#a3231b}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6}
+header{background:var(--ink);color:#fff;padding:18px 20px}
+header h1{margin:0;font-size:1.25rem}
+header p{margin:4px 0 0;color:#b9cddc;font-size:.9rem}
+main{max-width:920px;margin:0 auto;padding:18px}
+section{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:16px}
+h2{margin:0 0 10px;font-size:1.05rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+label{display:block;font-weight:600;font-size:.88rem;margin-bottom:4px}
+input,select{width:100%;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:#fbfdfe;direction:ltr;text-align:left}
+.hint{color:var(--muted);font-size:.82rem;margin:6px 0 0}
+button{font:inherit;font-weight:600;background:var(--accent);color:#fff;border:0;border-radius:8px;padding:9px 18px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:.92rem;margin-top:8px}
+th,td{border-bottom:1px solid var(--line);padding:6px 4px;text-align:right}
+td.num{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left}
+.err{color:var(--warn);font-weight:600}
+.big{font-family:ui-monospace,Menlo,Consolas,monospace;direction:ltr;text-align:left;background:#f0f7fb;border-radius:8px;padding:10px;margin-top:10px;font-size:1.05rem}
+footer{color:var(--muted);font-size:.82rem;text-align:center;padding:8px 0 24px}
+</style>
+<header>
+  <h1>Amer Karim — Surds and Indices</h1>
+  <p>تبسيط الجذور، وضرب جذرين، ومقام بجذر، وقوانين الأسس</p>
+</header>
+<main>
+<section>
+  <h2>1) تبسيط جذر</h2>
+  <div class="grid">
+    <div><label for="n1">العدد تحت الجذر</label><input id="n1" value="72"></div>
+  </div>
+  <p class="hint">نطلع أكبر مربع كامل من تحت الجذر: √72 = 6√2.</p>
+  <p style="margin-top:12px"><button onclick="runSurd()">احسب</button></p>
+  <div id="sout"></div>
+</section>
+
+<section>
+  <h2>2) ضرب جذرين</h2>
+  <div class="grid">
+    <div><label for="p1">الجذر الأول</label><input id="p1" value="6"></div>
+    <div><label for="p2">الجذر التاني</label><input id="p2" value="15"></div>
+  </div>
+  <p style="margin-top:12px"><button onclick="runProduct()">احسب</button></p>
+  <div id="pout"></div>
+</section>
+
+<section>
+  <h2>3) مقام فيه جذر: 1 ÷ (a + √b)</h2>
+  <div class="grid">
+    <div><label for="ra">a</label><input id="ra" value="3"></div>
+    <div><label for="rb">b</label><input id="rb" value="5"></div>
+  </div>
+  <p class="hint">نضرب في المرافق (a − √b) فالمقام يبقى a² − b.</p>
+  <p style="margin-top:12px"><button onclick="runRationalise()">احسب</button></p>
+  <div id="rout"></div>
+</section>
+
+<section>
+  <h2>4) قوانين الأسس</h2>
+  <div class="grid">
+    <div><label for="base">الأساس</label><input id="base" value="2"></div>
+    <div><label for="neg">الأس السالب</label><input id="neg" value="3"></div>
+    <div><label for="fn">أس بسط</label><input id="fn" value="3"></div>
+    <div><label for="fd">أس مقام</label><input id="fd" value="2"></div>
+    <div><label for="m2">أس أول للقوة</label><input id="m2" value="3"></div>
+    <div><label for="n2">أس تاني للقوة</label><input id="n2" value="2"></div>
+    <div><label for="val">قيمة عايز أسها</label><input id="val" value="8"></div>
+  </div>
+  <p class="hint">a^(−n) = 1 ÷ a^n، و a^(p/q) = الجذر الـq للـa^p، و (a^m)^n = a^(mn).</p>
+  <p style="margin-top:12px"><button onclick="runIndices()">احسب</button></p>
+  <div id="iout"></div>
+</section>
+<footer>Amer Karim · الجذور والأسس · الأس اللي الموقع بيحسبه = لو(القيمة) ÷ لو(الأساس)</footer>
+</main>
+<script src="lib.js"></script>
+<script>
+function row(t, v) { return '<tr><th>' + t + '</th><td class="num">' + v + '</td></tr>'; }
+function show(id, rows) { document.getElementById(id).innerHTML = '<table>' + rows.join('') + '</table>'; }
+function fail(id, e) { document.getElementById(id).innerHTML = '<p class="err">' + e.message + '</p>'; }
+function num(x, d) { return Number(x).toLocaleString('en-US', { maximumFractionDigits: d === undefined ? 6 : d }); }
+function v(id) { return document.getElementById(id).value; }
+function surdText(s) {
+  if (s.inside === 1) return String(s.outside);
+  if (s.outside === 1) return '√' + s.inside;
+  if (s.outside === 0) return '0';
+  return s.outside + '√' + s.inside;
+}
+
+function runSurd() {
+  try {
+    var s = SurdsAndIndices.simplifySurd(v('n1'));
+    show('sout', [row('الشكل المبسط', surdText(s))]);
+    document.getElementById('sout').innerHTML += '<div class="big">√' + v('n1') + ' = ' + surdText(s) + '</div>';
+  } catch (e) { fail('sout', e); }
+}
+
+function runProduct() {
+  try {
+    var s = SurdsAndIndices.surdProduct(v('p1'), v('p2'));
+    show('pout', [row('الناتج', surdText(s))]);
+    document.getElementById('pout').innerHTML += '<div class="big">√' + v('p1') + ' × √' + v('p2') + ' = ' + surdText(s) + '</div>';
+  } catch (e) { fail('pout', e); }
+}
+
+function runRationalise() {
+  try {
+    var r = SurdsAndIndices.rationalise(v('ra'), v('rb'));
+    var top = r.numeratorA + ' − √' + v('rb');
+    show('rout', [row('البسط', top), row('المقام', num(r.denominator))]);
+    document.getElementById('rout').innerHTML += '<div class="big">1 ÷ (' + v('ra') + ' + √' + v('rb') + ') = (' + top + ') ÷ ' + num(r.denominator) + '</div>';
+  } catch (e) { fail('rout', e); }
+}
+
+function runIndices() {
+  try {
+    show('iout', [
+      row('a^(−n)', num(SurdsAndIndices.negativePower(v('base'), v('neg')))),
+      row('a^(p/q)', num(SurdsAndIndices.fractionalPower(v('base'), v('fn'), v('fd')))),
+      row('(a^m)^n', num(SurdsAndIndices.powerOfPower(v('base'), v('m2'), v('n2')))),
+      row('الأس اللي بيوصل للقيمة', num(SurdsAndIndices.solveForExponent(v('base'), v('val'))))
+    ]);
+  } catch (e) { fail('iout', e); }
+}
+</script>
+</html>
